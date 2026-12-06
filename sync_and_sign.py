@@ -8,9 +8,9 @@ import hashlib
 SOURCE_URL = "https://github.com/FongMi/Release/releases/download/module/catalog.json"
 OUTPUT_DIR = "outputs" # 存放准备上传到 Release 的文件
 
-# 你的 GitHub 信息
-GITHUB_USER = "adx"
-GITHUB_REPO = "FongMi"
+# 你的 GitHub 信息（已修正）
+GITHUB_USER = "adxing"
+GITHUB_REPO = "FongMi_Modules"
 RELEASE_TAG = "Modules" # 你想要的 Release 标签名
 
 # GitHub Actions 环境变量
@@ -88,7 +88,7 @@ def main():
             os.remove(temp_apk)
             
             # 更新 JSON 中的信息
-            # 修改 URL 指向你自己的 Release 链接
+            # 修改 URL 指向你正确的 Release 链接
             artifact["url"] = f"https://github.com/{GITHUB_USER}/{GITHUB_REPO}/releases/download/{RELEASE_TAG}/{filename}"
             # 重新计算签名后的文件大小和 SHA256
             artifact["size"] = os.path.getsize(signed_apk)
