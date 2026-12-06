@@ -1,9 +1,7 @@
 name: Sync and Re-sign APK
 
 on:
-  schedule:
-    - cron: '0 0 * * *' # 每天自动运行一次，也可改为手动触发
-  workflow_dispatch:
+  workflow_dispatch: # 保留这个，就可以在网页上手动点击运行了
 
 jobs:
   resign:
@@ -15,7 +13,7 @@ jobs:
       - name: Download APK from source repo
         run: |
           # 替换为源 APK 的真实下载链接
-          curl -L -o original.apk "https://github.com/FongMi/Release/releases/download/module/runtime-silero-1.0.3-armeabi-v7a.apk"
+          curl -L -o original.apk "https://github.com/源用户名/源仓库/releases/download/标签/app-release.apk"
 
       - name: Set up JDK / Android SDK
         uses: actions/setup-java@v4
@@ -25,15 +23,15 @@ jobs:
 
       - name: Decode and prepare Keystore
         env:
-          KEYSTORE_BASE64: ${{ secrets.YOUR_KEYSTORE_BASE64 }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }} # 注意这里名字改成了你刚才建的
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > my-release.jks
 
       - name: Sign the APK
         env:
-          KEYSTORE_PASSWORD: ${{ secrets.YOUR_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.YOUR_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.YOUR_KEY_PASSWORD }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }} # 注意这里名字改了
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}                 # 注意这里名字改了
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}           # 注意这里名字改了
         run: |
           # 查找 apksigner，通常在 Android SDK build-tools 目录下
           APKSIGNER=$(find $ANDROID_HOME/build-tools -name apksigner | sort -V | tail -1)
