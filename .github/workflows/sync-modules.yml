@@ -1,10 +1,10 @@
-name: Sync and Re-sign Modules
+name: Sync and Re-sign Modules to Release
 
 on:
   workflow_dispatch: # 仅手动触发
 
 permissions:
-  contents: write # 必须赋予写权限
+  contents: write # 必须赋予写权限，才能发布 Release
 
 jobs:
   sync:
@@ -36,15 +36,20 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          # 查找 apksigner 路径
           APKSIGNER=$(find $ANDROID_HOME/build-tools -name apksigner | sort -V | tail -1)
           export APKSIGNER
           python sync_and_sign.py
 
-      - name: Commit and Push changes
-        run: |
-          git config --local user.email "github-actions[bot]@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]"
-          git add moduls/ catalog.json
-          # 如果没有文件变更则跳过提交
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto sync and resign modules" && git push)
+      - name: Create or Update Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: Modules
+          name: Modules
+          body: "自动同步并重新签名的模块和 catalog.json"
+          files: |
+            outputs/*.apk
+            outputs/catalog.json
+          # overwrite: true 会覆盖已存在的同名文件（例如你重新签名了新版本）
+          overwrite: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
