@@ -1,19 +1,22 @@
-name: Sync and Re-sign APK
+name: Sync and Re-sign Modules
 
 on:
-  workflow_dispatch: # 保留这个，就可以在网页上手动点击运行了
+  workflow_dispatch: # 仅手动触发
+
+permissions:
+  contents: write # 必须赋予写权限
 
 jobs:
-  resign:
+  sync:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout own repo
         uses: actions/checkout@v4
 
-      - name: Download APK from source repo
-        run: |
-          # 替换为源 APK 的真实下载链接
-          curl -L -o original.apk "https://github.com/FongMi/Release/releases/download/module/runtime-silero-1.0.3-arm64-v8a.apk"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
 
       - name: Set up JDK / Android SDK
         uses: actions/setup-java@v4
@@ -23,35 +26,25 @@ jobs:
 
       - name: Decode and prepare Keystore
         env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }} # 注意这里名字改成了你刚才建的
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > my-release.jks
-
-      - name: Sign the APK
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }} # 注意这里名字改了
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}                 # 注意这里名字改了
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}           # 注意这里名字改了
-        run: |
-          # 查找 apksigner，通常在 Android SDK build-tools 目录下
-          APKSIGNER=$(find $ANDROID_HOME/build-tools -name apksigner | sort -V | tail -1)
           
-          # 执行签名
-          $APKSIGNER sign \
-            --ks my-release.jks \
-            --ks-key-alias "$KEY_ALIAS" \
-            --ks-pass env:KEYSTORE_PASSWORD \
-            --key-pass env:KEY_PASSWORD \
-            --out resigned.apk \
-            original.apk
-
-      - name: Verify Signature
+      - name: Run Sync and Sign Script
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          # 查找 apksigner 路径
           APKSIGNER=$(find $ANDROID_HOME/build-tools -name apksigner | sort -V | tail -1)
-          $APKSIGNER verify --verbose resigned.apk
+          export APKSIGNER
+          python sync_and_sign.py
 
-      - name: Upload Signed APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: resigned-apk
-          path: resigned.apk
+      - name: Commit and Push changes
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add moduls/ catalog.json
+          # 如果没有文件变更则跳过提交
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto sync and resign modules" && git push)
