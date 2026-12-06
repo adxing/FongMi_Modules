@@ -13,7 +13,7 @@ jobs:
       - name: Download APK from source repo
         run: |
           # 替换为源 APK 的真实下载链接
-          curl -L -o original.apk "https://github.com/源用户名/源仓库/releases/download/标签/app-release.apk"
+          curl -L -o original.apk "https://github.com/FongMi/Release/releases/download/module/runtime-silero-1.0.3-arm64-v8a.apk"
 
       - name: Set up JDK / Android SDK
         uses: actions/setup-java@v4
