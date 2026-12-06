@@ -1,0 +1,59 @@
+name: Sync and Re-sign APK
+
+on:
+  schedule:
+    - cron: '0 0 * * *' # 每天自动运行一次，也可改为手动触发
+  workflow_dispatch:
+
+jobs:
+  resign:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout own repo
+        uses: actions/checkout@v4
+
+      - name: Download APK from source repo
+        run: |
+          # 替换为源 APK 的真实下载链接
+          curl -L -o original.apk "https://github.com/FongMi/Release/releases/download/module/runtime-silero-1.0.3-armeabi-v7a.apk"
+
+      - name: Set up JDK / Android SDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Decode and prepare Keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.YOUR_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > my-release.jks
+
+      - name: Sign the APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.YOUR_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.YOUR_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.YOUR_KEY_PASSWORD }}
+        run: |
+          # 查找 apksigner，通常在 Android SDK build-tools 目录下
+          APKSIGNER=$(find $ANDROID_HOME/build-tools -name apksigner | sort -V | tail -1)
+          
+          # 执行签名
+          $APKSIGNER sign \
+            --ks my-release.jks \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out resigned.apk \
+            original.apk
+
+      - name: Verify Signature
+        run: |
+          APKSIGNER=$(find $ANDROID_HOME/build-tools -name apksigner | sort -V | tail -1)
+          $APKSIGNER verify --verbose resigned.apk
+
+      - name: Upload Signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: resigned-apk
+          path: resigned.apk
