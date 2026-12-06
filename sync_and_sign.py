@@ -6,12 +6,12 @@ import hashlib
 
 # --- 配置区 ---
 SOURCE_URL = "https://github.com/FongMi/Release/releases/download/module/catalog.json"
-MODULS_DIR = "moduls"
-LOCAL_CATALOG = "catalog.json"
+OUTPUT_DIR = "outputs" # 存放准备上传到 Release 的文件
 
 # 你的 GitHub 信息
 GITHUB_USER = "adx"
 GITHUB_REPO = "FongMi"
+RELEASE_TAG = "Modules" # 你想要的 Release 标签名
 
 # GitHub Actions 环境变量
 KEYSTORE_PASS = os.environ.get('KEYSTORE_PASSWORD')
@@ -40,8 +40,8 @@ def get_sha256(path):
     return sha256_hash.hexdigest()
 
 def main():
-    if not os.path.exists(MODULS_DIR):
-        os.makedirs(MODULS_DIR)
+    if not os.path.exists(OUTPUT_DIR):
+        os.makedirs(OUTPUT_DIR)
 
     # 1. 下载最新 catalog.json
     temp_json = "temp_catalog.json"
@@ -55,25 +55,19 @@ def main():
     for module in data.get("modules", []):
         for artifact in module.get("artifacts", []):
             remote_url = artifact.get("url", "")
-            remote_sha = artifact.get("sha256", "")
             
-            # 获取文件名 (例如 runtime-python-1.1.4-arm64-v8a.apk)
+            # 获取文件名
             filename = remote_url.split("/")[-1]
-            local_path = os.path.join(MODULS_DIR, filename)
+            local_path = os.path.join(OUTPUT_DIR, filename)
             
-            # 检查本地是否存在，以及 SHA256 是否一致
-            local_sha = get_sha256(local_path)
-            if local_sha == remote_sha:
-                print(f"✅ [{filename}] 本地已是最新，跳过。")
-                continue
-                
-            print(f"🔄 [{filename}] 发现更新，开始下载处理...")
+            # 下载 APK
+            print(f"🔄 [{filename}] 开始下载处理...")
             temp_apk = f"temp_{filename}"
             if not download_file(remote_url, temp_apk):
                 continue
                 
             # 重新签名
-            signed_apk = f"signed_{filename}"
+            signed_apk = os.path.join(OUTPUT_DIR, filename)
             cmd = [
                 APKSIGNER, "sign",
                 "--ks", "my-release.jks",
@@ -91,22 +85,21 @@ def main():
                 os.remove(temp_apk)
                 continue
                 
-            # 覆盖本地原文件
-            os.replace(signed_apk, local_path)
             os.remove(temp_apk)
             
             # 更新 JSON 中的信息
-            # 修改 URL 指向你自己的仓库 raw 链接
-            artifact["url"] = f"https://raw.githubusercontent.com/{GITHUB_USER}/{GITHUB_REPO}/main/{MODULS_DIR}/{filename}"
+            # 修改 URL 指向你自己的 Release 链接
+            artifact["url"] = f"https://github.com/{GITHUB_USER}/{GITHUB_REPO}/releases/download/{RELEASE_TAG}/{filename}"
             # 重新计算签名后的文件大小和 SHA256
-            artifact["size"] = os.path.getsize(local_path)
-            artifact["sha256"] = get_sha256(local_path)
+            artifact["size"] = os.path.getsize(signed_apk)
+            artifact["sha256"] = get_sha256(signed_apk)
             
-    # 3. 保存修改后的 catalog.json
-    with open(LOCAL_CATALOG, 'w', encoding='utf-8') as f:
+    # 3. 保存修改后的 catalog.json 到输出目录
+    final_json_path = os.path.join(OUTPUT_DIR, "catalog.json")
+    with open(final_json_path, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
         
-    print(f"🎉 全部完成！已生成新的 {LOCAL_CATALOG}")
+    print(f"🎉 全部完成！文件已准备好发布到 Release。")
     os.remove(temp_json)
 
 if __name__ == "__main__":
