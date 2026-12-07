@@ -1,10 +1,10 @@
 name: Sync and Re-sign Modules to Release
 
 on:
-  workflow_dispatch: # 仅手动触发
+  workflow_dispatch:
 
 permissions:
-  contents: write # 必须赋予写权限，才能发布 Release
+  contents: write
 
 jobs:
   sync:
@@ -40,16 +40,10 @@ jobs:
           export APKSIGNER
           python sync_and_sign.py
 
-      - name: Create or Update Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: Modules
-          name: Modules
-          body: "自动同步并重新签名的模块和 catalog.json"
-          files: |
-            outputs/*.apk
-            outputs/catalog.json
-          # overwrite: true 会覆盖已存在的同名文件（例如你重新签名了新版本）
-          overwrite: true
+      - name: Upload to Release via GH CLI
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view Modules || gh release create Modules -t "Modules" -n "Auto-generated Modules"
+          # 上传所有文件，对于同名文件会使用新版本覆盖（对应原版发版但没改版本号的情况）
+          gh release upload Modules outputs/*.apk outputs/catalog.json --clobber
