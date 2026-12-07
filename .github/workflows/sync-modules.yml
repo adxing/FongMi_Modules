@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: write # 必须赋予写权限，用于推回 source_catalog.json
 
 jobs:
   sync:
@@ -40,10 +40,23 @@ jobs:
           export APKSIGNER
           python sync_and_sign.py
 
-      - name: Upload to Release via GH CLI
+      # 1. 把文件上传到 Release
+      - name: Upload to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: Modules
+          name: Modules
+          body: "自动同步和重签的 Modules"
+          files: outputs/*
+          overwrite: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # 2. 把更新后的 source_catalog.json 提交回你的仓库
+      - name: Commit and Push updated source_catalog.json
         run: |
-          gh release view Modules || gh release create Modules -t "Modules" -n "Auto-generated Modules"
-          # 上传所有文件，对于同名文件会使用新版本覆盖（对应原版发版但没改版本号的情况）
-          gh release upload Modules outputs/*.apk outputs/catalog.json --clobber
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add moduls/source_catalog.json
+          # 如果没有变化则跳过
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto update source_catalog.json" && git push)
