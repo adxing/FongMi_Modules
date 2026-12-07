@@ -1,0 +1,189 @@
+{
+  "schema": 1,
+  "modules": [
+    {
+      "id": "python",
+      "packageName": "com.fongmi.runtime.python",
+      "compatibilityId": "catvod-python-plugin-v4",
+      "versionCode": 114,
+      "versionName": "1.1.4",
+      "artifacts": [
+        {
+          "abi": "arm64-v8a",
+          "minSdk": 24,
+          "size": 39135249,
+          "sha256": "86e8878a2099b786d8874acaad0fa611a6dfa30ad04cdcf51083c90edd6503dd",
+          "url": "https://github.com/FongMi/Release/releases/download/module/runtime-python-1.1.4-arm64-v8a.apk"
+        },
+        {
+          "abi": "armeabi-v7a",
+          "minSdk": 24,
+          "size": 32902319,
+          "sha256": "3fdb2a2ebb52b30d8ffb1766ec49cb65f4c2e1416758af28d74d4c0c23fef20f",
+          "url": "https://github.com/FongMi/Release/releases/download/module/runtime-python-1.1.4-armeabi-v7a.apk"
+        }
+      ]
+    },
+    {
+      "id": "nodejs",
+      "packageName": "com.fongmi.runtime.nodejs",
+      "compatibilityId": "catvod-nodejs-plugin-v3",
+      "versionCode": 108,
+      "versionName": "1.0.8",
+      "artifacts": [
+        {
+          "abi": "arm64-v8a",
+          "minSdk": 24,
+          "size": 49942517,
+          "sha256": "a516241843b4ec1e75131d55588308db8d6158ae0d67c71757c7d16b628732b8",
+          "url": "https://github.com/FongMi/Release/releases/download/module/runtime-nodejs-1.0.8-arm64-v8a.apk"
+        },
+        {
+          "abi": "armeabi-v7a",
+          "minSdk": 24,
+          "size": 43387050,
+          "sha256": "f490fa6b391b1e8659d059d6373f34f0f9e68f50e4ff07a2e4fb94d5065a3fc6",
+          "url": "https://github.com/FongMi/Release/releases/download/module/runtime-nodejs-1.0.8-armeabi-v7a.apk"
+        }
+      ]
+    },
+    {
+      "id": "quickjs",
+      "packageName": "com.fongmi.runtime.quickjs",
+      "compatibilityId": "fongmi-quickjs-ng-0.17-v13",
+      "versionCode": 114,
+      "versionName": "1.1.4",
+      "artifacts": [
+        {
+          "abi": "arm64-v8a",
+          "minSdk": 24,
+          "size": 2423994,
+          "sha256": "524efb2dd8e2a74f8450120f59f8edf717a697def4d0a7c961dd8c82e48b1328",
+          "url": "https://github.com/FongMi/Release/releases/download/module/runtime-quickjs-1.1.4-arm64-v8a.apk"
+        },
+        {
+          "abi": "armeabi-v7a",
+          "minSdk": 24,
+          "size": 1945478,
+          "sha256": "14cb4a4af52e1d77ba638ecc5cbb416fa1e6f98fa7fe29368fd4b15fca3378c7",
+          "url": "https://github.com/FongMi/Release/releases/download/module/runtime-quickjs-1.1.4-armeabi-v7a.apk"
+        }
+      ]
+    },
+    {
+      "id": "thunder",
+      "packageName": "com.fongmi.runtime.thunder",
+      "compatibilityId": "catvod-thunder-plugin-v1",
+      "versionCode": 106,
+      "versionName": "1.0.6",
+      "artifacts": [
+        {
+          "abi": "arm64-v8a",
+          "minSdk": 24,
+          "size": 7150550,
+          "sha256": "4f6d37eda80f36c92cae4cfada3cda0bbb5ae716cbed4d3d80b3bead48cab9c4",
+          "url": "https://github.com/FongMi/Release/releases/download/module/runtime-thunder-1.0.6-arm64-v8a.apk"
+        },
+        {
+          "abi": "armeabi-v7a",
+          "minSdk": 24,
+          "size": 4586231,
+          "sha256": "b292bf700567443e76140d7d546d73b2ada12e0217f2b70893d454254e632373",
+          "url": "https://github.com/FongMi/Release/releases/download/module/runtime-thunder-1.0.6-armeabi-v7a.apk"
+        }
+      ]
+    },
+    {
+      "id": "bdj",
+      "packageName": "com.fongmi.runtime.bdj",
+      "compatibilityId": "libbluray-1.4.1-openjdk8-zero-v1",
+      "versionCode": 102,
+      "versionName": "1.0.2",
+      "artifacts": [
+        {
+          "abi": "arm64-v8a",
+          "minSdk": 24,
+          "size": 41292917,
+          "sha256": "fca661800b711724c6827748dc6b972f93d609bcd5756a12edae463bc7776e86",
+          "url": "https://github.com/FongMi/Release/releases/download/module/runtime-bdj-1.0.2-arm64-v8a.apk"
+        },
+        {
+          "abi": "armeabi-v7a",
+          "minSdk": 24,
+          "size": 40855870,
+          "sha256": "e9ee58c1f072c006318fbc12d3278ffcefd2d0a4fda37f164db3d602557eec4d",
+          "url": "https://github.com/FongMi/Release/releases/download/module/runtime-bdj-1.0.2-armeabi-v7a.apk"
+        }
+      ]
+    },
+    {
+      "id": "mpv",
+      "packageName": "com.fongmi.runtime.mpv",
+      "compatibilityId": "mpv-jni-ffmpeg-shared-v1",
+      "versionCode": 116,
+      "versionName": "1.1.6",
+      "artifacts": [
+        {
+          "abi": "arm64-v8a",
+          "minSdk": 24,
+          "size": 18422230,
+          "sha256": "ddf409fe596845341d41a7717d453275ba9c09bf93d3fc61e7b79d19eb8399b2",
+          "url": "https://github.com/FongMi/Release/releases/download/module/runtime-mpv-1.1.6-arm64-v8a.apk"
+        },
+        {
+          "abi": "armeabi-v7a",
+          "minSdk": 24,
+          "size": 15194687,
+          "sha256": "134d3a6f1819d477a57d6ec13abbc07677bcda321ce7cd32ddb88d4fb84ad061",
+          "url": "https://github.com/FongMi/Release/releases/download/module/runtime-mpv-1.1.6-armeabi-v7a.apk"
+        }
+      ]
+    },
+    {
+      "id": "ocr",
+      "packageName": "com.fongmi.runtime.ocr",
+      "compatibilityId": "subtitle-ocr-mlkit-v1",
+      "versionCode": 102,
+      "versionName": "1.0.2",
+      "artifacts": [
+        {
+          "abi": "arm64-v8a",
+          "minSdk": 24,
+          "size": 14892968,
+          "sha256": "a714dc1827583d94b69d73d02e82808f831c6b04037f7f655bc87518c4ed31e4",
+          "url": "https://github.com/FongMi/Release/releases/download/module/runtime-ocr-1.0.2-arm64-v8a.apk"
+        },
+        {
+          "abi": "armeabi-v7a",
+          "minSdk": 24,
+          "size": 10610357,
+          "sha256": "0c6621928f4fc83bf2d2b431e30ea5795a95c9f565d28659a421188373877283",
+          "url": "https://github.com/FongMi/Release/releases/download/module/runtime-ocr-1.0.2-armeabi-v7a.apk"
+        }
+      ]
+    },
+    {
+      "id": "silero",
+      "packageName": "com.fongmi.runtime.silero",
+      "compatibilityId": "speech-silero-v1",
+      "versionCode": 103,
+      "versionName": "1.0.3",
+      "artifacts": [
+        {
+          "abi": "arm64-v8a",
+          "minSdk": 24,
+          "size": 38561664,
+          "sha256": "5250907ef4a7f4b5534cca24d35291e2b4bb50f8749e97ecf3ca3abf8a84249d",
+          "url": "https://github.com/FongMi/Release/releases/download/module/runtime-silero-1.0.3-arm64-v8a.apk"
+        },
+        {
+          "abi": "armeabi-v7a",
+          "minSdk": 24,
+          "size": 28010542,
+          "sha256": "e79ca6f3e0444c7e0ed8216d3eda683c14ce6ec54953a4392a43bc7702ba4ceb",
+          "url": "https://github.com/FongMi/Release/releases/download/module/runtime-silero-1.0.3-armeabi-v7a.apk"
+        }
+      ]
+    }
+  ]
+}
