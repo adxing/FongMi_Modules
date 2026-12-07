@@ -46,7 +46,7 @@ jobs:
         with:
           tag_name: Modules
           name: Modules
-          body: "同步和重签的 Modules"
+          body: "自动同步和重签的 Modules"
           files: |
             outputs/*.apk
             outputs/*.json
@@ -54,19 +54,36 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # 2. 强制刷新 Release 的修改时间（已改为北京时间）
+      # 2. 强制刷新 Release 的修改时间
       - name: Refresh Release Time
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # 增加 TZ='Asia/Shanghai' 切换时区
           BEIJING_TIME=$(TZ='Asia/Shanghai' date '+%Y-%m-%d %H:%M:%S')
-          gh release edit Modules --notes "更新时间: $BEIJING_TIME (北京时间)"
+          gh release edit Modules --notes "自动同步更新时间: $BEIJING_TIME (北京时间)"
 
-      # 3. 把更新后的状态记录文件推回仓库
-      - name: Commit and Push updated status files
+      # 3. 将更新时间写入 README.md
+      - name: Update README timestamp
+        run: |
+          BEIJING_TIME=$(TZ='Asia/Shanghai' date '+%Y-%m-%d %H:%M:%S')
+          # 如果 README.md 不存在，先建一个
+          if [ ! -f README.md ]; then
+            echo "# FongMi Modules" > README.md
+          fi
+          
+          # 删除旧的更新时间标记（如果存在）
+          grep -v "最后更新时间：" README.md > README_temp.md || true
+          mv README_temp.md README.md
+          
+          # 在 README.md 末尾追加新的时间
+          echo "" >> README.md
+          echo "最后更新时间：$BEIJING_TIME (北京时间)" >> README.md
+
+      # 4. 把更新后的状态记录文件和 README 推回仓库
+      - name: Commit and Push changes
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add moduls/source_catalog.json moduls/signed_catalog.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto update module catalog status" && git push)
+          # 同时 add 状态文件和 README
+          git add moduls/source_catalog.json moduls/signed_catalog.json README.md
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto update catalog and README" && git push)
