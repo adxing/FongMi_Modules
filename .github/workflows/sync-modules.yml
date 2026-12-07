@@ -46,7 +46,7 @@ jobs:
         with:
           tag_name: Modules
           name: Modules
-          body: "自动同步和重签的 Modules"
+          body: "同步和重签的 Modules"
           files: |
             outputs/*.apk
             outputs/*.json
@@ -61,7 +61,7 @@ jobs:
         run: |
           # 增加 TZ='Asia/Shanghai' 切换时区
           BEIJING_TIME=$(TZ='Asia/Shanghai' date '+%Y-%m-%d %H:%M:%S')
-          gh release edit Modules --notes "自动同步更新时间: $BEIJING_TIME (北京时间)"
+          gh release edit Modules --notes "更新时间: $BEIJING_TIME (北京时间)"
 
       # 3. 把更新后的状态记录文件推回仓库
       - name: Commit and Push updated status files
