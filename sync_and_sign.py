@@ -10,14 +10,14 @@ SOURCE_URL = "https://github.com/FongMi/Release/releases/download/module/catalog
 GITHUB_USER = "adxing"
 GITHUB_REPO = "FongMi_Modules"
 RELEASE_TAG = "Modules"
-MY_CATALOG_URL = f"https://github.com/{GITHUB_USER}/{GITHUB_REPO}/releases/download/{RELEASE_TAG}/catalog.json"
+MY_SOURCE_URL = f"https://github.com/{GITHUB_USER}/{GITHUB_REPO}/releases/download/{RELEASE_TAG}/catalog_source.json"
 
 KEYSTORE_PASS = os.environ.get('KEYSTORE_PASSWORD')
 KEY_ALIAS = os.environ.get('KEY_ALIAS')
 KEY_PASS = os.environ.get('KEY_PASSWORD')
 APKSIGNER = os.environ.get('APKSIGNER')
 
-def download_json(url, path):
+def download_file(url, path):
     print(f"⬇️ 尝试下载: {url}")
     try:
         req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
@@ -25,17 +25,7 @@ def download_json(url, path):
             out_file.write(response.read())
         return True
     except Exception as e:
-        print(f"  (未找到或下载失败，忽略)")
-        return False
-
-def download_file(url, path):
-    try:
-        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-        with urllib.request.urlopen(req) as response, open(path, 'wb') as out_file:
-            out_file.write(response.read())
-        return True
-    except Exception as e:
-        print(f"❌ 下载失败: {e}")
+        print(f"  (未找到或下载失败)")
         return False
 
 def get_sha256(path):
@@ -51,46 +41,62 @@ def main():
     if not os.path.exists("outputs"):
         os.makedirs("outputs")
 
-    # 1. 下载原版最新 JSON
-    if not download_json(SOURCE_URL, "source_catalog.json"):
+    # 1. 下载最新原版 JSON
+    if not download_file(SOURCE_URL, "catalog_new_source.json"):
         print("❌ 无法获取源 catalog.json，停止运行。")
         return
         
-    with open("source_catalog.json", 'r', encoding='utf-8') as f:
+    with open("catalog_new_source.json", 'r', encoding='utf-8') as f:
         source_data = json.load(f)
 
-    # 2. 尝试下载你上次上传的旧 JSON（作为比对基准）
+    # 2. 尝试下载你上次保存的原版 JSON（作为比对基准）
+    old_source_data = {}
+    if download_file(MY_SOURCE_URL, "catalog_old_source.json"):
+        with open("catalog_old_source.json", 'r', encoding='utf-8') as f:
+            old_json = json.load(f)
+            # 建立索引：{ "文件名": "原版SHA256" }
+            for mod in old_json.get("modules", []):
+                for art in mod.get("artifacts", []):
+                    filename = art.get("url", "").split("/")[-1]
+                    if filename:
+                        old_source_data[filename] = art.get("sha256", "")
+
+    # 3. 尝试下载你上次生成的签名版 JSON（用来获取你签名后的真实 SHA 和 大小）
     my_data = {}
-    if download_json(MY_CATALOG_URL, "my_catalog.json"):
+    if download_file(f"https://github.com/{GITHUB_USER}/{GITHUB_REPO}/releases/download/{RELEASE_TAG}/catalog.json", "my_catalog.json"):
         with open("my_catalog.json", 'r', encoding='utf-8') as f:
-            my_data_raw = json.load(f)
-            # 建立索引：{ "文件名": {"sha256": "...", "size": ...} }
-            for mod in my_data_raw.get("modules", []):
+            my_json = json.load(f)
+            for mod in my_json.get("modules", []):
                 for art in mod.get("artifacts", []):
                     filename = art.get("url", "").split("/")[-1]
                     if filename:
                         my_data[filename] = art
 
-    # 3. 遍历对比并处理
+    # 4. 遍历对比并处理
     for module in source_data.get("modules", []):
         for artifact in module.get("artifacts", []):
             remote_url = artifact.get("url", "")
-            source_sha = artifact.get("sha256", "")
+            new_source_sha = artifact.get("sha256", "")
             
             filename = remote_url.split("/")[-1]
             local_path = os.path.join("outputs", filename)
             
             # 【核心比对逻辑】
-            # 如果该文件在你的旧 JSON 里存在，且它的原版 SHA256 和现在原版一致
-            # 说明原版文件没变，可以直接复用你上次签名后的数据！
-            if filename in my_data and my_data[filename].get("original_sha") == source_sha:
+            # 检查文件名是否存在于旧原版JSON中，且 SHA256 是否一致
+            if filename in old_source_data and old_source_data[filename] == new_source_sha:
                 print(f"✅ [{filename}] 原版未更新，复用历史签名记录。")
-                artifact["url"] = f"https://github.com/{GITHUB_USER}/{GITHUB_REPO}/releases/download/{RELEASE_TAG}/{filename}"
-                artifact["size"] = my_data[filename].get("size")
-                artifact["sha256"] = my_data[filename].get("sha256")
-                continue
+                if filename in my_data:
+                    # 直接把上次你签名的结果填入
+                    artifact["url"] = f"https://github.com/{GITHUB_USER}/{GITHUB_REPO}/releases/download/{RELEASE_TAG}/{filename}"
+                    artifact["size"] = my_data[filename].get("size")
+                    artifact["sha256"] = my_data[filename].get("sha256")
+                else:
+                    print(f"⚠️ 找不到上次签名的记录，需要重新下载签名。")
+                    # 继续往下走，触发重新下载
+                if filename in my_data:
+                    continue
                 
-            print(f"🔄 [{filename}] 发现新版本，开始下载和签名...")
+            print(f"🔄 [{filename}] 发现新版本或本地无记录，开始下载和签名...")
             temp_apk = f"temp_{filename}"
             if not download_file(remote_url, temp_apk):
                 continue
@@ -120,14 +126,15 @@ def main():
             artifact["url"] = f"https://github.com/{GITHUB_USER}/{GITHUB_REPO}/releases/download/{RELEASE_TAG}/{filename}"
             artifact["size"] = os.path.getsize(signed_apk)
             artifact["sha256"] = get_sha256(signed_apk)
-            
-            # 在 JSON 里偷偷塞入一个自定义字段，记录原版的 SHA，供下次对比使用（客户端会自动忽略不认识的字段）
-            artifact["original_sha"] = source_sha
 
-    # 4. 保存新的 catalog.json
+    # 5. 保存新的 catalog.json
     final_json_path = os.path.join("outputs", "catalog.json")
     with open(final_json_path, 'w', encoding='utf-8') as f:
         json.dump(source_data, f, ensure_ascii=False, indent=2)
+        
+    # 6. 把原版最新的 JSON 复制到 outputs 里，作为下次比对的基准
+    import shutil
+    shutil.copy("catalog_new_source.json", os.path.join("outputs", "catalog_source.json"))
         
     print(f"🎉 全部处理完成！准备发布到 Release。")
 
