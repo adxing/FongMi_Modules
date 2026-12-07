@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write # 必须赋予写权限，用于推回文件并修改 Release
+  contents: write
 
 jobs:
   sync:
@@ -47,25 +47,26 @@ jobs:
           tag_name: Modules
           name: Modules
           body: "自动同步和重签的 Modules"
-          files: outputs/*
+          files: |
+            outputs/*.apk
+            outputs/*.json
           overwrite: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # 2. 强制刷新 Release 的修改时间
+      # 2. 强制刷新 Release 的修改时间（已改为北京时间）
       - name: Refresh Release Time
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # 使用 gh 命令修改 Release 的备注，带上当前系统时间（UTC时间）
-          gh release edit Modules --notes "自动同步更新时间: $(date '+%Y-%m-%d %H:%M:%S') (UTC)"
+          # 增加 TZ='Asia/Shanghai' 切换时区
+          BEIJING_TIME=$(TZ='Asia/Shanghai' date '+%Y-%m-%d %H:%M:%S')
+          gh release edit Modules --notes "自动同步更新时间: $BEIJING_TIME (北京时间)"
 
       # 3. 把更新后的状态记录文件推回仓库
       - name: Commit and Push updated status files
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          # 只把 moduls 文件夹下的 json 记录提交，避免把多余的临时文件提交上去
           git add moduls/source_catalog.json moduls/signed_catalog.json
-          # 如果没有变化则跳过
           git diff --quiet && git diff --staged --quiet || (git commit -m "Auto update module catalog status" && git push)
