@@ -3,10 +3,10 @@ import os
 import urllib.request
 import subprocess
 import hashlib
+import shutil
 
 # --- 配置区 ---
 SOURCE_URL = "https://github.com/FongMi/Release/releases/download/module/catalog.json"
-
 GITHUB_USER = "adxing"
 GITHUB_REPO = "FongMi_Modules"
 RELEASE_TAG = "Modules"
@@ -25,7 +25,7 @@ def download_file(url, path):
             out_file.write(response.read())
         return True
     except Exception as e:
-        print(f"  (未找到或下载失败)")
+        print(f"  (下载失败或无此文件: {e})")
         return False
 
 def get_sha256(path):
@@ -44,7 +44,7 @@ def main():
     # 1. 下载最新原版 JSON
     if not download_file(SOURCE_URL, "catalog_new_source.json"):
         print("❌ 无法获取源 catalog.json，停止运行。")
-        return
+        exit(1) # 强制报错停止，防止空跑
         
     with open("catalog_new_source.json", 'r', encoding='utf-8') as f:
         source_data = json.load(f)
@@ -54,14 +54,13 @@ def main():
     if download_file(MY_SOURCE_URL, "catalog_old_source.json"):
         with open("catalog_old_source.json", 'r', encoding='utf-8') as f:
             old_json = json.load(f)
-            # 建立索引：{ "文件名": "原版SHA256" }
             for mod in old_json.get("modules", []):
                 for art in mod.get("artifacts", []):
                     filename = art.get("url", "").split("/")[-1]
                     if filename:
                         old_source_data[filename] = art.get("sha256", "")
 
-    # 3. 尝试下载你上次生成的签名版 JSON（用来获取你签名后的真实 SHA 和 大小）
+    # 3. 尝试下载你上次生成的签名版 JSON
     my_data = {}
     if download_file(f"https://github.com/{GITHUB_USER}/{GITHUB_REPO}/releases/download/{RELEASE_TAG}/catalog.json", "my_catalog.json"):
         with open("my_catalog.json", 'r', encoding='utf-8') as f:
@@ -81,24 +80,18 @@ def main():
             filename = remote_url.split("/")[-1]
             local_path = os.path.join("outputs", filename)
             
-            # 【核心比对逻辑】
-            # 检查文件名是否存在于旧原版JSON中，且 SHA256 是否一致
-            if filename in old_source_data and old_source_data[filename] == new_source_sha:
-                print(f"✅ [{filename}] 原版未更新，复用历史签名记录。")
-                if filename in my_data:
-                    # 直接把上次你签名的结果填入
-                    artifact["url"] = f"https://github.com/{GITHUB_USER}/{GITHUB_REPO}/releases/download/{RELEASE_TAG}/{filename}"
-                    artifact["size"] = my_data[filename].get("size")
-                    artifact["sha256"] = my_data[filename].get("sha256")
-                else:
-                    print(f"⚠️ 找不到上次签名的记录，需要重新下载签名。")
-                    # 继续往下走，触发重新下载
-                if filename in my_data:
-                    continue
+            # 判断是否可以直接复用
+            if filename in old_source_data and old_source_data[filename] == new_source_sha and filename in my_data:
+                print(f"✅ [{filename}] 原版未更新且记录齐全，跳过。")
+                artifact["url"] = f"https://github.com/{GITHUB_USER}/{GITHUB_REPO}/releases/download/{RELEASE_TAG}/{filename}"
+                artifact["size"] = my_data[filename].get("size")
+                artifact["sha256"] = my_data[filename].get("sha256")
+                continue
                 
-            print(f"🔄 [{filename}] 发现新版本或本地无记录，开始下载和签名...")
+            print(f"🔄 [{filename}] 发现新版本，开始下载和签名...")
             temp_apk = f"temp_{filename}"
             if not download_file(remote_url, temp_apk):
+                print(f"❌ 下载 APK 失败，跳过该文件。")
                 continue
                 
             # 签名
@@ -122,7 +115,6 @@ def main():
                 
             os.remove(temp_apk)
             
-            # 记录签名后的真实数据
             artifact["url"] = f"https://github.com/{GITHUB_USER}/{GITHUB_REPO}/releases/download/{RELEASE_TAG}/{filename}"
             artifact["size"] = os.path.getsize(signed_apk)
             artifact["sha256"] = get_sha256(signed_apk)
@@ -132,10 +124,10 @@ def main():
     with open(final_json_path, 'w', encoding='utf-8') as f:
         json.dump(source_data, f, ensure_ascii=False, indent=2)
         
-    # 6. 把原版最新的 JSON 复制到 outputs 里，作为下次比对的基准
-    import shutil
+    # 6. 强制生成基准文件 catalog_source.json
     shutil.copy("catalog_new_source.json", os.path.join("outputs", "catalog_source.json"))
-        
+    print(f"✅ 已生成 catalog_source.json")
+    
     print(f"🎉 全部处理完成！准备发布到 Release。")
 
 if __name__ == "__main__":
