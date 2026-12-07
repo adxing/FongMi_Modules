@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write # 必须赋予写权限，用于推回 source_catalog.json
+  contents: write # 必须赋予写权限，用于推回文件并修改 Release
 
 jobs:
   sync:
@@ -40,7 +40,7 @@ jobs:
           export APKSIGNER
           python sync_and_sign.py
 
-      # 1. 把文件上传到 Release
+      # 1. 上传/覆盖文件到 Release
       - name: Upload to Release
         uses: softprops/action-gh-release@v2
         with:
@@ -52,11 +52,20 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # 2. 把更新后的 source_catalog.json 提交回你的仓库
-      - name: Commit and Push updated source_catalog.json
+      # 2. 强制刷新 Release 的修改时间
+      - name: Refresh Release Time
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # 使用 gh 命令修改 Release 的备注，带上当前系统时间（UTC时间）
+          gh release edit Modules --notes "自动同步更新时间: $(date '+%Y-%m-%d %H:%M:%S') (UTC)"
+
+      # 3. 把更新后的状态记录文件推回仓库
+      - name: Commit and Push updated status files
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add moduls/source_catalog.json
+          # 只把 moduls 文件夹下的 json 记录提交，避免把多余的临时文件提交上去
+          git add moduls/source_catalog.json moduls/signed_catalog.json
           # 如果没有变化则跳过
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto update source_catalog.json" && git push)
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto update module catalog status" && git push)
