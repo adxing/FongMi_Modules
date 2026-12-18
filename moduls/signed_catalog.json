@@ -51,22 +51,22 @@
       "id": "quickjs",
       "packageName": "com.fongmi.runtime.quickjs",
       "compatibilityId": "fongmi-quickjs-ng-0.17-v13",
-      "versionCode": 115,
-      "versionName": "1.1.5",
+      "versionCode": 116,
+      "versionName": "1.1.6",
       "artifacts": [
         {
           "abi": "arm64-v8a",
           "minSdk": 24,
           "size": 2431543,
-          "sha256": "ed1224f4e9905519103120b9214a71c17f1d26a2985de9042d069bc871be5f9d",
-          "url": "https://github.com/adxing/FongMi_Modules/releases/download/Modules/runtime-quickjs-1.1.5-arm64-v8a.apk"
+          "sha256": "a9a29d6c0f4d6d7292dcf13838163f39ba75e97ef6c064717634c61a29040007",
+          "url": "https://github.com/adxing/FongMi_Modules/releases/download/Modules/runtime-quickjs-1.1.6-arm64-v8a.apk"
         },
         {
           "abi": "armeabi-v7a",
           "minSdk": 24,
           "size": 1952313,
-          "sha256": "bdf8b31ffdf3e3a609c966004265e89296862e4bd79103eb14dc6d20b5595ac4",
-          "url": "https://github.com/adxing/FongMi_Modules/releases/download/Modules/runtime-quickjs-1.1.5-armeabi-v7a.apk"
+          "sha256": "2d93b82b38398107a1c1752a74044748d9fac5b2c64877bc36f4d0f2d08fdcd0",
+          "url": "https://github.com/adxing/FongMi_Modules/releases/download/Modules/runtime-quickjs-1.1.6-armeabi-v7a.apk"
         }
       ]
     },
@@ -120,22 +120,22 @@
       "id": "mpv",
       "packageName": "com.fongmi.runtime.mpv",
       "compatibilityId": "mpv-jni-ffmpeg-shared-v1",
-      "versionCode": 118,
-      "versionName": "1.1.8",
+      "versionCode": 119,
+      "versionName": "1.1.9",
       "artifacts": [
         {
           "abi": "arm64-v8a",
           "minSdk": 24,
           "size": 18510610,
-          "sha256": "08f1d46f4e430de787daa06048e03c9862c06fc2e72fcdcec8a519cd098508c5",
-          "url": "https://github.com/adxing/FongMi_Modules/releases/download/Modules/runtime-mpv-1.1.8-arm64-v8a.apk"
+          "sha256": "b7992fa6bc1ee38c9ba6cddc0fa7f3f683c6a5c88113813b25f88a3d305e1da4",
+          "url": "https://github.com/adxing/FongMi_Modules/releases/download/Modules/runtime-mpv-1.1.9-arm64-v8a.apk"
         },
         {
           "abi": "armeabi-v7a",
           "minSdk": 24,
           "size": 15250198,
-          "sha256": "d45cbec6ba056f9f2d0bb762ecabca055b39dc2311fb1f363779564615895859",
-          "url": "https://github.com/adxing/FongMi_Modules/releases/download/Modules/runtime-mpv-1.1.8-armeabi-v7a.apk"
+          "sha256": "7c117c1ccaa8f8f2863a3b79ba66f5217d11267dbb6c4fc50eef5b8197c913a4",
+          "url": "https://github.com/adxing/FongMi_Modules/releases/download/Modules/runtime-mpv-1.1.9-armeabi-v7a.apk"
         }
       ]
     },
