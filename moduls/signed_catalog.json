@@ -51,22 +51,22 @@
       "id": "quickjs",
       "packageName": "com.fongmi.runtime.quickjs",
       "compatibilityId": "fongmi-quickjs-ng-0.17-v13",
-      "versionCode": 114,
-      "versionName": "1.1.4",
+      "versionCode": 115,
+      "versionName": "1.1.5",
       "artifacts": [
         {
           "abi": "arm64-v8a",
           "minSdk": 24,
-          "size": 2423994,
-          "sha256": "524efb2dd8e2a74f8450120f59f8edf717a697def4d0a7c961dd8c82e48b1328",
-          "url": "https://github.com/adxing/FongMi_Modules/releases/download/Modules/runtime-quickjs-1.1.4-arm64-v8a.apk"
+          "size": 2431543,
+          "sha256": "ed1224f4e9905519103120b9214a71c17f1d26a2985de9042d069bc871be5f9d",
+          "url": "https://github.com/adxing/FongMi_Modules/releases/download/Modules/runtime-quickjs-1.1.5-arm64-v8a.apk"
         },
         {
           "abi": "armeabi-v7a",
           "minSdk": 24,
-          "size": 1945478,
-          "sha256": "14cb4a4af52e1d77ba638ecc5cbb416fa1e6f98fa7fe29368fd4b15fca3378c7",
-          "url": "https://github.com/adxing/FongMi_Modules/releases/download/Modules/runtime-quickjs-1.1.4-armeabi-v7a.apk"
+          "size": 1952313,
+          "sha256": "bdf8b31ffdf3e3a609c966004265e89296862e4bd79103eb14dc6d20b5595ac4",
+          "url": "https://github.com/adxing/FongMi_Modules/releases/download/Modules/runtime-quickjs-1.1.5-armeabi-v7a.apk"
         }
       ]
     },
