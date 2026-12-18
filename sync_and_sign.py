@@ -78,42 +78,59 @@ def delete_remote_old_apks(keep_filenames):
         "User-Agent": "cleanup-script"
     }
 
-    # 1. 获取 Release 信息
+    # 第一步：通过 tag 获取 release 的 id
+    tag_url = f"https://api.github.com/repos/{GITHUB_USER}/{GITHUB_REPO}/releases/tags/{RELEASE_TAG}"
     try:
-        req = urllib.request.Request(RELEASE_API_URL, headers=headers)
+        req = urllib.request.Request(tag_url, headers=headers)
         with urllib.request.urlopen(req) as resp:
             release_data = json.loads(resp.read().decode('utf-8'))
+        release_id = release_data["id"]
+        print(f"   Release ID: {release_id}")
     except urllib.error.HTTPError as e:
-        print(f"❌ 获取 Release 信息失败: {e.code} {e.reason}")
-        return
-    except Exception as e:
-        print(f"❌ 获取 Release 信息异常: {e}")
+        print(f"❌ 获取 Release ID 失败: {e.code} {e.reason}")
         return
 
-    assets = release_data.get("assets", [])
-    print(f"🔍 Release 中共有 {len(assets)} 个 asset，白名单 {len(keep_filenames)} 个文件")
+    # 第二步：用 release id 获取真实的资产列表（分页）
+    assets_url = f"https://api.github.com/repos/{GITHUB_USER}/{GITHUB_REPO}/releases/{release_id}/assets"
+    all_assets = []
+    page = 1
+    while True:
+        try:
+            req = urllib.request.Request(f"{assets_url}?per_page=100&page={page}", headers=headers)
+            with urllib.request.urlopen(req) as resp:
+                page_assets = json.loads(resp.read().decode('utf-8'))
+            if not page_assets:
+                break
+            all_assets.extend(page_assets)
+            page += 1
+        except urllib.error.HTTPError as e:
+            print(f"❌ 获取资产列表失败: {e.code} {e.reason}")
+            return
 
-    # 2. 逐个删除不在白名单的 APK
+    print(f"   实际资产数量: {len(all_assets)}")
+    print(f"   资产名: {[a.get('name') for a in all_assets]}")
+
+    # 第三步：删除不在白名单里的 APK
     removed = 0
-    for asset in assets:
+    for asset in all_assets:
         name = asset.get("name", "")
         if name in keep_filenames:
+            print(f"   ✅ 保留: {name}")
             continue
         if not name.lower().endswith(".apk"):
             continue
-        asset_id = asset.get("id")
+        asset_id = asset["id"]
         delete_url = f"https://api.github.com/repos/{GITHUB_USER}/{GITHUB_REPO}/releases/assets/{asset_id}"
         try:
             del_req = urllib.request.Request(delete_url, headers=headers, method="DELETE")
-            with urllib.request.urlopen(del_req):
-                print(f"🗑️ 已删除 Release 旧 APK: {name}")
+            with urllib.request.urlopen(del_req) as r:
+                print(f"🗑️ 已删除: {name}")
                 removed += 1
         except urllib.error.HTTPError as e:
-            print(f"❌ 删除 {name} 失败: {e.code} {e.reason}")
-        except Exception as e:
-            print(f"❌ 删除 {name} 异常: {e}")
+            body = e.read().decode('utf-8', errors='ignore')
+            print(f"❌ 删除 {name} 失败: {e.code} {e.reason} | {body}")
 
-    print(f"🧹 远程清理完成，共删除 {removed} 个旧 APK。")
+    print(f"🧹 清理完成，共删除 {removed} 个旧 APK。")
 
 
 def main():
