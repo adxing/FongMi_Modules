@@ -77,11 +77,13 @@ def main():
                         old_signed_data[filename] = art
 
     # 3. 遍历处理
+    new_filenames = set()  # 记录新版本中所有出现的文件名
     for module in new_source_data.get("modules", []):
         for artifact in module.get("artifacts", []):
             remote_url = artifact.get("url", "")
             new_sha256 = artifact.get("sha256", "")
             filename = remote_url.split("/")[-1]
+            new_filenames.add(filename)  # 收集新版本文件名
             local_apk_path = os.path.join("outputs", filename)
             
             # 判断是否需要下载
@@ -132,6 +134,24 @@ def main():
                     artifact["sha256"] = old_signed_data[filename].get("sha256")
                 else:
                     print(f"⚠️ 警告：虽然原版未变，但缺少上次的签名记录，可能导致校验失败！")
+
+    # 3.5 清理旧版本 APK：删除 outputs 中不再属于新版本 catalog 的文件
+    print("\n🧹 开始清理旧版本 APK...")
+    removed_count = 0
+    for existing_file in os.listdir("outputs"):
+        # 只处理 apk 文件（避免误删 catalog.json 等）
+        if not existing_file.lower().endswith(".apk"):
+            continue
+        if existing_file not in new_filenames:
+            old_path = os.path.join("outputs", existing_file)
+            try:
+                os.remove(old_path)
+                print(f"🗑️ 已删除旧版本: {existing_file}")
+                removed_count += 1
+            except Exception as e:
+                print(f"❌ 删除 {existing_file} 失败: {e}")
+    if removed_count == 0:
+        print("   没有需要清理的旧 APK。")
 
     # 4. 保存最终输出
     with open(os.path.join("outputs", "catalog.json"), 'w', encoding='utf-8') as f:
