@@ -189,22 +189,22 @@
       "id": "newpipe",
       "packageName": "com.fongmi.runtime.newpipe",
       "compatibilityId": "youtube-newpipe-v2",
-      "versionCode": 104,
-      "versionName": "1.0.4",
+      "versionCode": 105,
+      "versionName": "1.0.5",
       "artifacts": [
         {
           "abi": "arm64-v8a",
           "minSdk": 24,
-          "size": 1031111,
-          "sha256": "8f1ee0006c78916d75d94bd25c46fb2999e6defb2b98b903e9a11d8ac294e464",
-          "url": "https://github.com/adxing/FongMi_Modules/releases/download/Modules/runtime-newpipe-1.0.4-arm64-v8a.apk"
+          "size": 1035207,
+          "sha256": "3c58aaeca405bf9eb6c50c66ec6c2c0abc8bc92566be679027af5a8af73fd729",
+          "url": "https://github.com/adxing/FongMi_Modules/releases/download/Modules/runtime-newpipe-1.0.5-arm64-v8a.apk"
         },
         {
           "abi": "armeabi-v7a",
           "minSdk": 24,
-          "size": 1031111,
-          "sha256": "4a36cfc0447f063864e361f2e59f15c77986277582b64bdf197a1c9b4335560a",
-          "url": "https://github.com/adxing/FongMi_Modules/releases/download/Modules/runtime-newpipe-1.0.4-armeabi-v7a.apk"
+          "size": 1035207,
+          "sha256": "450b12df17a3b9813e760702bf12856f8978b3a96c18d1bac6014fdfec1de714",
+          "url": "https://github.com/adxing/FongMi_Modules/releases/download/Modules/runtime-newpipe-1.0.5-armeabi-v7a.apk"
         }
       ]
     }
