@@ -29,7 +29,7 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > my-release.jks
-          
+
       - name: Run Sync and Sign Script
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -54,7 +54,42 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # 2. 强制刷新 Release 的修改时间
+      # 2. 清理 Release 上不在 outputs/catalog.json 白名单中的旧 APK
+      - name: Clean old APKs from Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          KEEP_LIST=$(python -c "
+          import json
+          with open('outputs/catalog.json') as f:
+              data = json.load(f)
+          names = set()
+          for mod in data.get('modules', []):
+              for art in mod.get('artifacts', []):
+                  fn = art.get('url', '').split('/')[-1]
+                  if fn:
+                      names.add(fn)
+          print('\n'.join(sorted(names)))
+          ")
+
+          echo "白名单文件:"
+          echo "$KEEP_LIST"
+
+          ALL_ASSETS=$(gh release view Modules --json assets --jq '.assets[].name')
+
+          for asset in $ALL_ASSETS; do
+            if [[ "$asset" != *.apk ]]; then
+              continue
+            fi
+            if echo "$KEEP_LIST" | grep -qx "$asset"; then
+              echo "✅ 保留: $asset"
+            else
+              echo "🗑️ 删除: $asset"
+              gh release delete-asset Modules "$asset" --yes
+            fi
+          done
+
+      # 3. 强制刷新 Release 的修改时间
       - name: Refresh Release Time
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -62,28 +97,22 @@ jobs:
           BEIJING_TIME=$(TZ='Asia/Shanghai' date '+%Y-%m-%d %H:%M:%S')
           gh release edit Modules --notes "自动同步更新时间: $BEIJING_TIME (北京时间)"
 
-      # 3. 将更新时间写入 README.md
+      # 4. 将更新时间写入 README.md
       - name: Update README timestamp
         run: |
           BEIJING_TIME=$(TZ='Asia/Shanghai' date '+%Y-%m-%d %H:%M:%S')
-          # 如果 README.md 不存在，先建一个
           if [ ! -f README.md ]; then
             echo "# FongMi Modules" > README.md
           fi
-          
-          # 删除旧的更新时间标记（如果存在）
           grep -v "最后更新时间：" README.md > README_temp.md || true
           mv README_temp.md README.md
-          
-          # 在 README.md 末尾追加新的时间
           echo "" >> README.md
           echo "最后更新时间：$BEIJING_TIME (北京时间)" >> README.md
 
-      # 4. 把更新后的状态记录文件和 README 推回仓库
+      # 5. 把更新后的状态记录文件和 README 推回仓库
       - name: Commit and Push changes
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          # 同时 add 状态文件和 README
           git add moduls/source_catalog.json moduls/signed_catalog.json README.md
           git diff --quiet && git diff --staged --quiet || (git commit -m "Auto update catalog and README" && git push)
