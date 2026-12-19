@@ -120,22 +120,22 @@
       "id": "mpv",
       "packageName": "com.fongmi.runtime.mpv",
       "compatibilityId": "mpv-jni-ffmpeg-shared-v1",
-      "versionCode": 119,
-      "versionName": "1.1.9",
+      "versionCode": 120,
+      "versionName": "1.2.0",
       "artifacts": [
         {
           "abi": "arm64-v8a",
           "minSdk": 24,
           "size": 18510610,
-          "sha256": "b7992fa6bc1ee38c9ba6cddc0fa7f3f683c6a5c88113813b25f88a3d305e1da4",
-          "url": "https://github.com/adxing/FongMi_Modules/releases/download/Modules/runtime-mpv-1.1.9-arm64-v8a.apk"
+          "sha256": "c14ab4822f7f719942d3c25fe072ebb76b9fc2e9639f91b84d0ee0b0617f6fa3",
+          "url": "https://github.com/adxing/FongMi_Modules/releases/download/Modules/runtime-mpv-1.2.0-arm64-v8a.apk"
         },
         {
           "abi": "armeabi-v7a",
           "minSdk": 24,
           "size": 15250198,
-          "sha256": "7c117c1ccaa8f8f2863a3b79ba66f5217d11267dbb6c4fc50eef5b8197c913a4",
-          "url": "https://github.com/adxing/FongMi_Modules/releases/download/Modules/runtime-mpv-1.1.9-armeabi-v7a.apk"
+          "sha256": "c2b1acf48476f37b04e0513319feb076570ec20ca2128bdecc653bf54f597fbe",
+          "url": "https://github.com/adxing/FongMi_Modules/releases/download/Modules/runtime-mpv-1.2.0-armeabi-v7a.apk"
         }
       ]
     },
