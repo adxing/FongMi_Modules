@@ -1,8 +1,6 @@
 # FongMi Modules
 
-
-
-https://github.com/adxing/FongMi_Modules/edit/main/README.md
+https://github.com/FongMi/Release/releases
 
 
 
